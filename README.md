@@ -31,6 +31,7 @@ js/
   state.js              Données (participants, exclusions, résultats) + sauvegarde
   draw.js               Algorithme du tirage (sans DOM, testé)
   pdf-reader.js         Lecture d'un PDF et détection des noms
+  pdf-layout.js         Remise en ordre du texte : tableaux, colonnes, numéros (testé)
   utils.js              Fonctions utilitaires
   ui/
     render.js           Affichage de la page à partir des données
@@ -41,6 +42,7 @@ js/
     reveal.js           Fenêtre de révélation secrète
 tests/
   draw.test.js          Tests de l'algorithme
+  pdf-layout.test.js    Tests de la lecture des tableaux PDF
 ```
 
 ## Mise en ligne

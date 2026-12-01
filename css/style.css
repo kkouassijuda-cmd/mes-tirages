@@ -1,8 +1,8 @@
 /* ==========================================================================
    Tirage au sort secret — feuille de styles
-   Thème : étiquettes cadeau accrochées à une ficelle.
-   Couleurs : vert sapin, étiquettes blanches, rouge ruban, or.
-   Polices : Young Serif (titres) + Figtree (texte).
+   Direction : papeterie de fête faite main.
+   Papier crème avec grain, étiquettes en kraft, ficelle, tampon encreur.
+   Polices : Gloock (titres), Karla (texte), Caveat (écriture à la main).
    ========================================================================== */
 
 
@@ -10,26 +10,57 @@
    ========================================================================== */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  --bg:   light-dark(#0f3d2e, #0a241c);
-  --band: light-dark(#145240, #0f3328);
-  --tag:  light-dark(#ffffff, #f4f1ea);
-  --mute: light-dark(#b9d3c7, #9fbcae);
+  --paper:      #f4ede1;
+  --card:       #fbf7ef;
+  --ink:        #2b2420;
+  --ink-soft:   #6e6156;
+  --line:       rgba(43, 36, 32, 0.22);
+  --red:        #c23a22;
+  --red-ink:    #fff8ee;
+  --green:      #2f4a3a;
+  --band:       #d9bf98;
 
-  --tag-ink:  #14231d;
-  --tag-mute: #4d5f57;
-  --ink:  #f2f7f4;
-  --red:  #e0303f;
-  --gold: #f2c14e;
-  --line: rgba(255, 255, 255, 0.18);
+  /* Les étiquettes restent en kraft clair, quel que soit le thème. */
+  --kraft:      #d6b68a;
+  --kraft-dark: #b8935f;
+  --kraft-seen: #e6d3b5;
+  --tag-ink:    #2b2018;
+  --twine-a:    #9b7447;
+  --twine-b:    #caa06a;
 
-  --font-title: "Young Serif", Georgia, serif;
-  --font-body:  Figtree, system-ui, sans-serif;
+  --font-title: "Gloock", Georgia, serif;
+  --font-body:  "Karla", system-ui, sans-serif;
+  --font-hand:  "Caveat", "Segoe Print", cursive;
+
+  /* Grain de papier (bruit SVG très léger). */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"]  { color-scheme: dark; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper:    #1f1a16;
+    --card:     #2a241e;
+    --ink:      #f0e6d6;
+    --ink-soft: #b9ab95;
+    --line:     rgba(240, 230, 214, 0.2);
+    --red:      #e0583f;
+    --band:     #3b3026;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper:    #1f1a16;
+  --card:     #2a241e;
+  --ink:      #f0e6d6;
+  --ink-soft: #b9ab95;
+  --line:     rgba(240, 230, 214, 0.2);
+  --red:      #e0583f;
+  --band:     #3b3026;
+}
 
 
 /* 2. Base
@@ -44,30 +75,42 @@
 
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--ink);
-  font: 16px/1.55 var(--font-body);
+  background: var(--grain), var(--paper);
+  font: 17px/1.55 var(--font-body);
   overflow-x: clip;
 }
 
+::selection {
+  color: var(--red-ink);
+  background: var(--red);
+}
+
 h1 {
-  margin: 0 0 8px;
-  font: 400 clamp(32px, 6vw, 50px)/1.05 var(--font-title);
+  margin: 0 0 10px;
+  font: 400 clamp(38px, 7vw, 64px)/1 var(--font-title);
+  letter-spacing: -0.01em;
   text-wrap: balance;
 }
 
 h2 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   margin: 0 0 6px;
-  font: 400 24px/1.2 var(--font-title);
+  font: 400 28px/1.15 var(--font-title);
+}
+
+a {
+  color: inherit;
 }
 
 table {
   width: 100%;
   margin-top: 14px;
   border-collapse: collapse;
-  background: var(--band);
-  border-radius: 12px;
-  overflow: hidden;
+  background: var(--card);
+  border: 1px solid var(--line);
 }
 
 td,
@@ -77,22 +120,32 @@ th {
   border-bottom: 1px solid var(--line);
 }
 
+/* Marge rouge façon cahier d'écolier. */
+td:first-child,
+th:first-child {
+  border-right: 2px solid color-mix(in srgb, var(--red) 55%, transparent);
+}
+
 th {
-  color: var(--mute);
-  font-size: 14px;
-  font-weight: 600;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 details {
-  margin-top: 18px;
+  margin-top: 22px;
 }
 
 summary {
   display: flex;
   align-items: center;
   min-height: 44px;
-  color: var(--mute);
-  font-weight: 600;
+  color: var(--ink-soft);
+  font-weight: 700;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
 
@@ -102,51 +155,63 @@ summary {
 
 input,
 select {
-  min-height: 44px;
+  min-height: 46px;
   padding: 8px 12px;
   font: inherit;
   font-size: 16px;
-  color: var(--tag-ink);
-  background: var(--tag);
-  border: 2px solid transparent;
-  border-radius: 10px;
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
 }
 
 input  { flex: 1 1 220px; }
 select { flex: 1 1 150px; }
 
+input::placeholder {
+  color: var(--ink-soft);
+}
+
 button {
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 18px;
-  font: 600 16px/1 var(--font-body);
-  color: var(--tag-ink);
-  background: var(--tag);
-  border: 0;
-  border-radius: 999px;
+  font: 700 15px/1 var(--font-body);
+  color: var(--ink);
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 2px 3px 0 var(--ink);
   cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s;
+}
+
+button:active:not(:disabled) {
+  transform: translate(2px, 3px);
+  box-shadow: 0 0 0 var(--ink);
 }
 
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 input:focus-visible,
 select:focus-visible,
-button:focus-visible {
-  outline: 3px solid var(--gold);
-  outline-offset: 2px;
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px dashed var(--red);
+  outline-offset: 3px;
 }
 
 .btn-red {
-  color: #fff;
+  color: var(--red-ink);
   background: var(--red);
 }
 
 .btn-ghost {
-  color: var(--ink);
   background: transparent;
-  border: 2px solid var(--line);
+  border-style: dashed;
+  box-shadow: none;
 }
 
 
@@ -154,56 +219,100 @@ button:focus-visible {
    ========================================================================== */
 
 .band {
-  padding: clamp(24px, 4vw, 52px) max(5vw, 16px);
+  position: relative;
+  padding: clamp(28px, 4.5vw, 56px) max(5vw, 16px);
 }
 
-.band + .band {
-  border-top: 1px solid var(--line);
+/* Étapes 1, 2, 3 : espacement plus serré entre les sections. */
+main .band {
+  padding-block: clamp(14px, 2vw, 24px);
+}
+
+main .band:first-child {
+  padding-top: clamp(28px, 4vw, 44px);
 }
 
 .wrap {
-  max-width: 980px;
+  max-width: 940px;
   margin: 0 auto;
 }
 
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 12px;
   align-items: center;
 }
 
 .row--spaced {
-  margin-top: 12px;
+  margin-top: 14px;
 }
 
 
-/* 5. Textes
+/* 5. En-tête
+   ========================================================================== */
+
+.masthead {
+  padding-bottom: clamp(36px, 5vw, 64px);
+  background: var(--grain), var(--band);
+}
+
+/* Bord découpé aux ciseaux cranteurs. */
+.masthead::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 12px;
+  background:
+    linear-gradient(-45deg, var(--paper) 6px, transparent 0) 0 0 / 12px 12px repeat-x,
+    linear-gradient(45deg, var(--paper) 6px, transparent 0) 0 0 / 12px 12px repeat-x;
+}
+
+.masthead__kicker {
+  display: inline-block;
+  margin: 0 0 14px;
+  font: 700 22px/1 var(--font-hand);
+  color: var(--red);
+  transform: rotate(-2deg);
+}
+
+
+/* 6. Textes
    ========================================================================== */
 
 .lead {
-  max-width: 62ch;
+  max-width: 56ch;
   margin: 0;
-  color: var(--mute);
+  color: var(--ink);
+  /* Lucida Calligraphy est une police Windows : les autres systèmes utilisent la police de secours. */
+  font-family: "Lucida Calligraphy", "Lucida Handwriting", var(--font-hand);
 }
 
 .hint {
-  margin: 4px 0 14px;
-  color: var(--mute);
-  font-size: 14px;
+  max-width: 62ch;
+  margin: 4px 0 16px;
+  color: var(--ink-soft);
+  font-size: 15px;
 }
 
 .empty {
-  margin-top: 12px;
-  color: var(--mute);
-  font-style: italic;
+  margin-top: 14px;
+  color: var(--ink-soft);
+  font: 400 22px/1.2 var(--font-hand);
 }
 
 .msg {
   min-height: 24px;
-  margin-top: 10px;
-  color: var(--gold);
-  font-weight: 600;
+  margin-top: 12px;
+  color: var(--red);
+  font-weight: 700;
+}
+
+.optional {
+  color: var(--ink-soft);
+  font: 400 22px/1 var(--font-hand);
 }
 
 /* Masqué visuellement mais accessible aux lecteurs d'écran. */
@@ -216,14 +325,14 @@ button:focus-visible {
 }
 
 
-/* 6. Pastilles (participants, exclusions)
+/* 7. Pastilles (participants, exclusions)
    ========================================================================== */
 
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
+  gap: 10px;
+  margin-top: 16px;
   padding: 0;
   list-style: none;
 }
@@ -231,28 +340,89 @@ button:focus-visible {
 .chips li {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 4px 4px 14px;
-  background: var(--band);
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  gap: 4px;
+  padding: 2px 2px 2px 12px;
+  background: var(--card);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  box-shadow: 1px 2px 0 var(--line);
 }
+
+/* Légères irrégularités, comme des étiquettes collées à la main. */
+.chips li:nth-child(3n + 1) { transform: rotate(-1deg); }
+.chips li:nth-child(3n + 2) { transform: rotate(0.6deg); }
 
 .chips li button {
   width: 32px;
   min-height: 32px;
   padding: 0;
   font-size: 20px;
-  color: var(--mute);
+  font-weight: 400;
+  color: var(--ink-soft);
   background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .chips li button:hover {
-  color: #fff;
+  color: var(--red);
 }
 
 
-/* 7. Import PDF
+/* 7 bis. Info-bulle de confirmation (« Tout effacer »)
+   ========================================================================== */
+
+.confirm {
+  position: relative;
+  display: inline-flex;
+}
+
+.confirm__bubble {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 32px));
+  padding: 16px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 3px 4px 0 var(--ink);
+}
+
+.confirm__bubble[hidden] {
+  display: none;
+}
+
+/* Petite pointe qui montre le bouton concerné. */
+.confirm__bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 28px;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--card);
+  border-right: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.confirm__text {
+  font-weight: 700;
+}
+
+.confirm__bubble .row {
+  gap: 10px;
+}
+
+
+/* 8. Import PDF
    ========================================================================== */
 
 .drop {
@@ -260,34 +430,40 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin-top: 16px;
-  padding: 18px;
+  margin-top: 18px;
+  padding: 20px;
   text-align: center;
-  border: 2px dashed var(--line);
-  border-radius: 14px;
+  background: var(--card);
+  border: 2px dashed var(--ink-soft);
+  border-radius: 4px;
   cursor: pointer;
 }
 
+.drop strong {
+  font: 400 20px/1.2 var(--font-title);
+}
+
 .drop span {
-  color: var(--mute);
+  color: var(--ink-soft);
   font-size: 14px;
 }
 
 .drop:hover,
 .drop.is-over {
-  background: var(--band);
-  border-color: var(--gold);
+  border-color: var(--red);
 }
 
 .drop:focus-within {
-  outline: 3px solid var(--gold);
+  outline: 2px dashed var(--red);
+  outline-offset: 3px;
 }
 
 .import-panel {
-  margin-top: 16px;
-  padding: 16px;
-  background: var(--band);
-  border-radius: 14px;
+  margin-top: 18px;
+  padding: 18px;
+  background: var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
 }
 
 .pick {
@@ -317,104 +493,131 @@ button:focus-visible {
 .pick input[type="text"] {
   flex: 1 1 auto;
   min-height: 40px;
+  border-width: 1px;
 }
 
 
-/* 8. Ficelle et étiquettes
+/* 9. Ficelle et étiquettes
    ========================================================================== */
 
 .string {
   position: relative;
-  margin-top: 26px;
-  padding-top: 30px;
+  margin-top: 30px;
+  padding-top: 34px;
 }
 
+/* Ficelle torsadée. */
 .string::before {
   content: "";
   position: absolute;
   top: 10px;
-  left: -5vw;
-  right: -5vw;
-  height: 3px;
-  background: var(--red);
+  left: calc(-1 * max(5vw, 16px));
+  right: calc(-1 * max(5vw, 16px));
+  height: 4px;
+  background: repeating-linear-gradient(60deg, var(--twine-a) 0 3px, var(--twine-b) 3px 6px);
   border-radius: 2px;
 }
 
 .tags {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 22px 16px;
+  gap: 30px 18px;
 }
 
+/* Étiquette en kraft aux coins supérieurs coupés. */
 .tag {
+  --cut: 18px;
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: center;
   gap: 6px;
-  min-height: 120px;
-  padding: 26px 12px 16px;
+  min-height: 130px;
+  padding: 34px 12px 16px;
   text-align: center;
   color: var(--tag-ink);
-  background: var(--tag);
+  background:
+    linear-gradient(135deg, transparent var(--cut), var(--tag-bg, var(--kraft)) 0) top left  / 50% 51% no-repeat,
+    linear-gradient(225deg, transparent var(--cut), var(--tag-bg, var(--kraft)) 0) top right / 50% 51% no-repeat,
+    linear-gradient(var(--tag-bg, var(--kraft)), var(--tag-bg, var(--kraft))) bottom / 100% 50% no-repeat;
   border: 0;
-  border-radius: 8px 8px 14px 14px;
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+  border-radius: 0 0 4px 4px;
+  box-shadow: none;
   cursor: pointer;
-  transform-origin: 50% -20px;
-  transition: transform 0.3s;
+  transform: rotate(var(--tilt, 0deg));
+  transform-origin: 50% -24px;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
 
-/* Trou de l'étiquette */
+.tag:nth-child(4n + 1) { --tilt: -2.5deg; }
+.tag:nth-child(4n + 2) { --tilt: 1.5deg; }
+.tag:nth-child(4n + 3) { --tilt: -0.8deg; }
+.tag:nth-child(4n)     { --tilt: 2.2deg; }
+
+.tag:hover {
+  transform: rotate(calc(var(--tilt) * -2));
+}
+
+.tag:active:not(:disabled) {
+  transform: rotate(var(--tilt));
+}
+
+/* Œillet de l'étiquette. */
 .tag::before {
   content: "";
   position: absolute;
-  top: 10px;
+  top: 12px;
   left: 50%;
   width: 14px;
   height: 14px;
   margin-left: -7px;
-  background: var(--bg);
+  background: var(--paper);
   border-radius: 50%;
-  box-shadow: inset 0 0 0 3px var(--gold);
+  box-shadow: 0 0 0 3px var(--kraft-dark);
 }
 
-/* Fil qui relie l'étiquette à la ficelle */
+/* Bout de ficelle qui relie l'étiquette à la grande ficelle. */
 .tag::after {
   content: "";
   position: absolute;
-  bottom: 100%;
+  bottom: calc(100% - 16px);
   left: 50%;
-  width: 2px;
-  height: 28px;
-  background: var(--gold);
-}
-
-.tag:hover {
-  transform: rotate(-3deg);
+  width: 3px;
+  height: 40px;
+  margin-left: -1px;
+  background: repeating-linear-gradient(0deg, var(--twine-a) 0 3px, var(--twine-b) 3px 6px);
 }
 
 .tag__name {
-  font: 400 20px/1.15 var(--font-title);
+  font: 700 28px/1 var(--font-hand);
   overflow-wrap: anywhere;
 }
 
 .tag__status {
-  color: var(--tag-mute);
-  font-size: 13px;
+  color: color-mix(in srgb, var(--tag-ink) 65%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 .tag.is-seen {
-  background: #dfe9e3;
+  --tag-bg: var(--kraft-seen);
 }
 
+/* Tampon « déjà regardé ». */
 .tag.is-seen .tag__status {
+  padding: 3px 8px;
   color: var(--red);
-  font-weight: 700;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  transform: rotate(-6deg);
+  opacity: 0.85;
 }
 
 
-/* 9. Fenêtre de révélation
+/* 10. Fenêtre de révélation
    ========================================================================== */
 
 .veil {
@@ -425,7 +628,7 @@ button:focus-visible {
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(5, 20, 15, 0.82);
+  background: rgba(30, 24, 20, 0.86);
 }
 
 .veil.is-open {
@@ -435,12 +638,13 @@ button:focus-visible {
 .card {
   width: 100%;
   max-width: 420px;
-  padding: 30px 24px;
+  padding: 32px 26px;
   text-align: center;
   color: var(--tag-ink);
-  background: var(--tag);
-  border-radius: 18px;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+  background: var(--grain), #fbf7ef;
+  border-radius: 4px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  transform: rotate(-1deg);
 }
 
 .card .row {
@@ -448,17 +652,31 @@ button:focus-visible {
 }
 
 .card .hint {
-  color: var(--tag-mute);
+  margin-inline: auto;
+  color: #6e6156;
+}
+
+/* La carte reste claire en mode sombre : les boutons gardent l'encre foncée. */
+.card button {
+  --ink: #2b2420;
+  color: #2b2420;
+  border-color: #2b2420;
+  box-shadow: 2px 3px 0 #2b2420;
+}
+
+.card .btn-red {
+  color: var(--red-ink);
+  background: #c23a22;
 }
 
 .card .btn-ghost {
-  color: var(--tag-ink);
-  border-color: #c9d6cf;
+  background: transparent;
+  box-shadow: none;
 }
 
 .card__who {
   margin: 0;
-  font-weight: 600;
+  font: 400 26px/1.2 var(--font-title);
 }
 
 .card__label {
@@ -466,17 +684,18 @@ button:focus-visible {
 }
 
 .card__target {
-  margin: 10px 0 18px;
-  font: 400 clamp(34px, 9vw, 48px)/1.05 var(--font-title);
-  color: var(--red);
+  margin: 6px 0 20px;
+  font: 700 clamp(44px, 12vw, 64px)/1 var(--font-hand);
+  color: #c23a22;
   overflow-wrap: anywhere;
+  transform: rotate(-3deg);
 }
 
 .card__gift {
   display: none;
   width: 120px;
   height: 120px;
-  margin: 0 auto;
+  margin: 14px auto 6px;
 }
 
 /* La carte a deux états : fermée (cadeau emballé) ou ouverte (nom visible). */
@@ -485,25 +704,60 @@ button:focus-visible {
 .card:not(.is-closed) .card__shut { display: none; }
 
 
-/* 10. Responsive et accessibilité
+/* 11. Avertissement « ouvert comme fichier »
+   ========================================================================== */
+
+.file-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px max(5vw, 16px);
+  color: #fff8ee;
+  background: #c23a22;
+}
+
+.file-warning a,
+.file-warning code {
+  color: #fff8ee;
+  font-weight: 700;
+}
+
+
+/* 12. Responsive et accessibilité
    ========================================================================== */
 
 @media (max-width: 600px) {
+  /* Sur téléphone, le bouton « Tout effacer » passe à gauche : l'info-bulle s'aligne sur lui. */
+  .confirm__bubble {
+    left: 0;
+    right: auto;
+  }
+
+  .confirm__bubble::after {
+    left: 28px;
+    right: auto;
+  }
+
   .tags {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tag__name {
-    font-size: 18px;
+    font-size: 24px;
+  }
+
+  h2 {
+    font-size: 24px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tag {
+  .tag,
+  button {
     transition: none;
   }
 
   .tag:hover {
-    transform: none;
+    transform: rotate(var(--tilt));
   }
 }
