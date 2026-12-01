@@ -1,299 +1,150 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tirage au sort</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: chaleureux, festif, simple à utiliser en famille ou entre amis
-   IDEA: des étiquettes cadeau accrochées à une ficelle
-   PICTURE: la liste des participants devient une rangée d'étiquettes, chacune se retourne pour révéler son nom secret
-   COLOUR and TYPE: vert sapin profond, étiquettes blanches, rouge ruban en accent; Young Serif + Figtree
-   LAYOUT: une colonne : participants, exclusions, tirage, puis révélation étiquette par étiquette */
-:root{color-scheme:light dark;
---bg:light-dark(#0f3d2e,#0a241c);--band:light-dark(#145240,#0f3328);
---tag:light-dark(#ffffff,#f4f1ea);--tagink:#14231d;--ink:#f2f7f4;--mute:light-dark(#b9d3c7,#9fbcae);
---red:#e0303f;--gold:#f2c14e;--line:rgba(255,255,255,.18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
-.wrap{max-width:980px;margin:0 auto}
-h1{font:400 clamp(32px,6vw,50px)/1.05 "Young Serif",Georgia,serif;margin:0 0 8px;text-wrap:balance}
-h2{font:400 24px/1.2 "Young Serif",Georgia,serif;margin:0 0 6px}
-p.lead{color:var(--mute);margin:0;max-width:62ch}
-.hint{color:var(--mute);font-size:14px;margin:4px 0 14px}
-section+section{border-top:1px solid var(--line)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid transparent;background:var(--tag);color:var(--tagink)}
-input{flex:1 1 220px}select{flex:1 1 150px}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button{font:600 16px/1 Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;background:var(--tag);color:var(--tagink)}
-button.red{background:var(--red);color:#fff}
-button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-button:disabled{opacity:.45;cursor:not-allowed}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:0;list-style:none}
-.chips li{display:flex;align-items:center;gap:6px;background:var(--band);border:1px solid var(--line);border-radius:999px;padding:4px 4px 4px 14px}
-.chips li button{min-height:32px;width:32px;padding:0;background:transparent;color:var(--mute);font-size:20px}
-.chips li button:hover{color:#fff}
-.empty{color:var(--mute);font-style:italic;margin-top:12px}
-.msg{min-height:24px;margin-top:10px;font-weight:600;color:var(--gold)}
-/* ficelle + étiquettes */
-.string{position:relative;margin-top:26px;padding-top:30px}
-.string::before{content:"";position:absolute;left:-5vw;right:-5vw;top:10px;height:3px;background:var(--red);border-radius:2px}
-.tags{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
-.tag{position:relative;background:var(--tag);color:var(--tagink);border-radius:8px 8px 14px 14px;padding:26px 12px 16px;text-align:center;cursor:pointer;border:0;min-height:120px;display:flex;flex-direction:column;justify-content:center;gap:6px;box-shadow:0 8px 0 rgba(0,0,0,.18);transform-origin:50% -20px;transition:transform .3s}
-.tag::before{content:"";position:absolute;top:10px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 3px var(--gold)}
-.tag::after{content:"";position:absolute;bottom:100%;left:50%;width:2px;height:28px;background:var(--gold)}
-.tag:hover{transform:rotate(-3deg)}
-.tag .n{font:400 20px/1.15 "Young Serif",serif;overflow-wrap:anywhere}
-.tag .s{font-size:13px;color:#4d5f57}
-.tag.seen{background:#dfe9e3}
-.tag.seen .s{color:var(--red);font-weight:700}
-/* fenêtre de révélation */
-.veil{position:fixed;inset:0;background:rgba(5,20,15,.82);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
-.veil.on{display:flex}
-.card{background:var(--tag);color:var(--tagink);border-radius:18px;max-width:420px;width:100%;padding:30px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-.card .big{font:400 clamp(34px,9vw,48px)/1.05 "Young Serif",serif;color:var(--red);margin:10px 0 18px;overflow-wrap:anywhere}
-.card .row{justify-content:center}
-.card button.ghost{color:var(--tagink);border-color:#c9d6cf}
-.box{display:none;margin:0 auto;width:120px;height:120px}
-.card.closed .box{display:block}.card.closed .open{display:none}.card:not(.closed) .shut{display:none}
-table{width:100%;border-collapse:collapse;margin-top:14px;background:var(--band);border-radius:12px;overflow:hidden}
-td,th{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line)}
-th{color:var(--mute);font-weight:600;font-size:14px}
-details{margin-top:18px}
-summary{cursor:pointer;color:var(--mute);font-weight:600;min-height:44px;display:flex;align-items:center}
-.drop{display:flex;flex-direction:column;gap:2px;margin-top:16px;padding:18px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;text-align:center}
-.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
-.drop{position:relative}.drop span{color:var(--mute);font-size:14px}
-.drop:hover,.drop.over{border-color:var(--gold);background:var(--band)}
-.drop:focus-within{outline:3px solid var(--gold)}
-#imp{margin-top:16px;background:var(--band);border-radius:14px;padding:16px}
-.pick{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px;max-height:340px;overflow-y:auto}
-.pick li{display:flex;gap:10px;align-items:center}
-.pick input[type=checkbox]{flex:none;width:22px;height:22px;min-height:0;accent-color:var(--red)}
-.pick input[type=text]{flex:1 1 auto;min-height:40px}
-@media(max-width:600px){.tags{grid-template-columns:repeat(2,minmax(0,1fr))}.tag .n{font-size:18px}}
-@media(prefers-reduced-motion:reduce){.tag{transition:none}.tag:hover{transform:none}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tirage au sort</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+
+  <script type="module" src="js/main.js"></script>
 </head>
 <body>
 
-<section class="band"><div class="wrap">
-  <h1>Tirage au sort secret</h1>
-  <p class="lead">Entre les noms des participants, lance le tirage, puis chacun clique sur son étiquette pour découvrir en secret à qui il offre un cadeau. Personne ne tombe sur lui-même.</p>
-</div></section>
+  <!-- En-tête -->
+  <header class="band">
+    <div class="wrap">
+      <h1>Tirage au sort secret</h1>
+      <p class="lead">
+        Entre les noms des participants, lance le tirage, puis chacun clique sur son étiquette
+        pour découvrir en secret à qui il offre un cadeau. Personne ne tombe sur lui-même.
+      </p>
+    </div>
+  </header>
 
-<section class="band"><div class="wrap">
-  <h2>1. Les participants</h2>
-  <p class="hint">Tape un nom puis Entrée. Tu peux aussi coller plusieurs noms séparés par des virgules ou des retours à la ligne.</p>
-  <form id="fAdd" class="row">
-    <input id="iName" placeholder="Ex. : Awa, Marc, Fatou" autocomplete="off" aria-label="Nom du participant">
-    <button class="red" type="submit">Ajouter</button>
-    <button class="ghost" type="button" id="bClear">Tout effacer</button>
-  </form>
-  <label class="drop" id="drop">
-    <input type="file" id="fPdf" accept="application/pdf,.pdf" class="sr">
-    <strong>Importer une liste en PDF</strong>
-    <span>Clique ici ou glisse ton fichier PDF dans ce cadre</span>
-  </label>
-  <div id="imp" hidden>
-    <p class="hint" id="impInfo"></p>
-    <div class="row"><button type="button" class="ghost" id="bAll">Tout cocher</button><button type="button" class="ghost" id="bNone">Tout décocher</button></div>
-    <ul class="pick" id="lPick"></ul>
-    <div class="row"><button type="button" class="red" id="bImp">Ajouter les noms cochés</button><button type="button" class="ghost" id="bCancel">Annuler</button></div>
+  <main>
+    <!-- 1. Participants -->
+    <section class="band">
+      <div class="wrap">
+        <h2>1. Les participants</h2>
+        <p class="hint">
+          Tape un nom puis Entrée. Tu peux aussi coller plusieurs noms séparés par des virgules
+          ou des retours à la ligne.
+        </p>
+
+        <form id="add-form" class="row">
+          <input id="name-input" placeholder="Ex. : Awa, Marc, Fatou" autocomplete="off" aria-label="Nom du participant">
+          <button type="submit" class="btn-red">Ajouter</button>
+          <button type="button" class="btn-ghost" id="clear-btn">Tout effacer</button>
+        </form>
+
+        <label class="drop" id="pdf-drop">
+          <input type="file" id="pdf-input" accept="application/pdf,.pdf" class="sr-only">
+          <strong>Importer une liste en PDF</strong>
+          <span>Clique ici ou glisse ton fichier PDF dans ce cadre</span>
+        </label>
+
+        <div class="import-panel" id="import-panel" hidden>
+          <p class="hint" id="import-info"></p>
+          <div class="row">
+            <button type="button" class="btn-ghost" id="check-all-btn">Tout cocher</button>
+            <button type="button" class="btn-ghost" id="uncheck-all-btn">Tout décocher</button>
+          </div>
+          <ul class="pick" id="import-list"></ul>
+          <div class="row">
+            <button type="button" class="btn-red" id="import-btn">Ajouter les noms cochés</button>
+            <button type="button" class="btn-ghost" id="import-cancel-btn">Annuler</button>
+          </div>
+        </div>
+
+        <ul class="chips" id="names-list"></ul>
+        <p class="empty" id="names-empty">Aucun participant pour l'instant.</p>
+      </div>
+    </section>
+
+    <!-- 2. Exclusions -->
+    <section class="band">
+      <div class="wrap">
+        <h2>2. Exclusions (facultatif)</h2>
+        <p class="hint">Deux personnes qui ne doivent pas se tirer l'une l'autre, par exemple un couple.</p>
+
+        <form id="exclusion-form" class="row">
+          <select id="exclusion-a" aria-label="Première personne"></select>
+          <select id="exclusion-b" aria-label="Deuxième personne"></select>
+          <button type="submit">Ajouter l'exclusion</button>
+        </form>
+
+        <ul class="chips" id="exclusions-list"></ul>
+      </div>
+    </section>
+
+    <!-- 3. Tirage -->
+    <section class="band">
+      <div class="wrap">
+        <h2>3. Le tirage</h2>
+
+        <div class="row row--spaced">
+          <button type="button" class="btn-red" id="draw-btn">Lancer le tirage</button>
+          <button type="button" class="btn-ghost" id="reset-btn" hidden>Annuler le tirage</button>
+        </div>
+        <p class="msg" id="message" role="status"></p>
+
+        <div id="results-zone" hidden>
+          <p class="hint">Chacun clique sur son propre nom, regarde, puis cache avant de passer l'écran au suivant.</p>
+
+          <div class="string">
+            <div class="tags" id="tags"></div>
+          </div>
+
+          <details id="all-results">
+            <summary>Organisateur : voir tous les résultats</summary>
+            <table>
+              <thead>
+                <tr><th>Qui offre</th><th>À qui</th></tr>
+              </thead>
+              <tbody id="results-table"></tbody>
+            </table>
+            <div class="row row--spaced">
+              <button type="button" class="btn-ghost" id="copy-btn">Copier les résultats</button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Fenêtre de révélation secrète -->
+  <div class="veil" id="reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-who">
+    <div class="card is-closed" id="reveal-card">
+      <p class="card__who" id="reveal-who"></p>
+
+      <svg class="card__gift" viewBox="0 0 120 120" aria-hidden="true">
+        <rect x="18" y="48" width="84" height="62" rx="6" fill="#e0303f"/>
+        <rect x="12" y="34" width="96" height="20" rx="5" fill="#c21f2e"/>
+        <rect x="54" y="34" width="12" height="76" fill="#f2c14e"/>
+        <path d="M60 34c-10-20-34-18-26-4 4 6 18 6 26 4zm0 0c10-20 34-18 26-4-4 6-18 6-26 4z" fill="#f2c14e"/>
+      </svg>
+
+      <div class="card__shut">
+        <p class="hint">Vérifie que personne ne regarde ton écran.</p>
+        <div class="row">
+          <button type="button" class="btn-red" id="reveal-open-btn">Ouvrir mon cadeau</button>
+          <button type="button" class="btn-ghost" id="reveal-cancel-btn">Ce n'est pas moi</button>
+        </div>
+      </div>
+
+      <div class="card__open">
+        <p class="card__label">Tu offres un cadeau à</p>
+        <div class="card__target" id="reveal-target"></div>
+        <div class="row">
+          <button type="button" class="btn-red" id="reveal-hide-btn">J'ai vu, cacher</button>
+        </div>
+      </div>
+    </div>
   </div>
-  <ul class="chips" id="lNames"></ul>
-  <p class="empty" id="eNames">Aucun participant pour l'instant.</p>
-</div></section>
 
-<section class="band"><div class="wrap">
-  <h2>2. Exclusions (facultatif)</h2>
-  <p class="hint">Deux personnes qui ne doivent pas se tirer l'une l'autre, par exemple un couple.</p>
-  <form id="fEx" class="row">
-    <select id="sA" aria-label="Première personne"></select>
-    <select id="sB" aria-label="Deuxième personne"></select>
-    <button type="submit">Ajouter l'exclusion</button>
-  </form>
-  <ul class="chips" id="lEx"></ul>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <h2>3. Le tirage</h2>
-  <div class="row" style="margin-top:12px">
-    <button class="red" id="bDraw">Lancer le tirage</button>
-    <button class="ghost" id="bReset" hidden>Annuler le tirage</button>
-  </div>
-  <p class="msg" id="msg" role="status"></p>
-
-  <div id="zone" hidden>
-    <p class="hint">Chacun clique sur son propre nom, regarde, puis cache avant de passer l'écran au suivant.</p>
-    <div class="string"><div class="tags" id="tags"></div></div>
-    <details id="dAll">
-      <summary>Organisateur : voir tous les résultats</summary>
-      <table><thead><tr><th>Qui offre</th><th>À qui</th></tr></thead><tbody id="tAll"></tbody></table>
-      <div class="row" style="margin-top:12px"><button class="ghost" id="bCopy">Copier les résultats</button></div>
-    </details>
-  </div>
-</div></section>
-
-<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="cWho">
-  <div class="card closed" id="card">
-    <p id="cWho" style="margin:0;font-weight:600"></p>
-    <svg class="box" viewBox="0 0 120 120" aria-hidden="true">
-      <rect x="18" y="48" width="84" height="62" rx="6" fill="#e0303f"/>
-      <rect x="12" y="34" width="96" height="20" rx="5" fill="#c21f2e"/>
-      <rect x="54" y="34" width="12" height="76" fill="#f2c14e"/>
-      <path d="M60 34c-10-20-34-18-26-4 4 6 18 6 26 4zm0 0c10-20 34-18 26-4-4 6-18 6-26 4z" fill="#f2c14e"/>
-    </svg>
-    <div class="shut"><p class="hint" style="color:#4d5f57">Vérifie que personne ne regarde ton écran.</p>
-      <div class="row"><button class="red" id="bOpen">Ouvrir mon cadeau</button><button class="ghost" id="bNo">Ce n'est pas moi</button></div></div>
-    <div class="open"><p style="margin:14px 0 0">Tu offres un cadeau à</p><div class="big" id="cTo"></div>
-      <div class="row"><button class="red" id="bHide">J'ai vu, cacher</button></div></div>
-  </div>
-</div>
-
-<script>
-{
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let st={names:[],ex:[],res:null,seen:[]};
-try{const s=JSON.parse(localStorage.getItem('tirage-secret'));if(s&&Array.isArray(s.names))st=Object.assign(st,s)}catch(e){}
-const save=()=>{try{localStorage.setItem('tirage-secret',JSON.stringify(st))}catch(e){}};
-const say=t=>{$('msg').textContent=t};
-let cur=null;
-
-function render(){
-  const n=st.names;
-  $('lNames').innerHTML=n.map((x,i)=>`<li>${esc(x)}<button data-i="${i}" aria-label="Retirer ${esc(x)}">×</button></li>`).join('');
-  $('eNames').hidden=n.length>0;
-  const opts=n.map((x,i)=>`<option value="${i}">${esc(x)}</option>`).join('');
-  $('sA').innerHTML=opts;$('sB').innerHTML=opts;if(n.length>1)$('sB').value='1';
-  $('lEx').innerHTML=st.ex.map((p,i)=>`<li>${esc(p[0])} ✕ ${esc(p[1])}<button data-i="${i}" aria-label="Retirer l'exclusion">×</button></li>`).join('');
-  const done=!!st.res;
-  $('zone').hidden=!done;$('bReset').hidden=!done;
-  $('bDraw').textContent=done?'Refaire un tirage':'Lancer le tirage';
-  $('bDraw').disabled=n.length<2;
-  if(done){
-    $('tags').innerHTML=n.map((x,i)=>`<button class="tag${st.seen.includes(x)?' seen':''}" data-i="${i}"><span class="n">${esc(x)}</span><span class="s">${st.seen.includes(x)?'Déjà regardé':'Clique pour voir'}</span></button>`).join('');
-    $('tAll').innerHTML=n.map(x=>`<tr><td>${esc(x)}</td><td>${esc(st.res[x])}</td></tr>`).join('');
-  }
-  save();
-}
-
-function addNames(raw){
-  const parts=raw.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean);
-  let skip=[];
-  for(const p of parts){
-    if(st.names.some(x=>x.toLowerCase()===p.toLowerCase()))skip.push(p);else st.names.push(p);
-  }
-  if(parts.length>skip.length)clearDraw();
-  say(skip.length?`Déjà dans la liste : ${skip.join(', ')}`:'');
-  render();
-}
-function clearDraw(){st.res=null;st.seen=[];$('dAll').open=false}
-
-const banned=(a,b)=>a===b||st.ex.some(p=>(p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a));
-const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-
-function draw(){
-  const givers=shuffle([...st.names]);const used=new Set();const out={};let steps=0;
-  const go=k=>{
-    if(++steps>200000)return false;
-    if(k===givers.length)return true;
-    const g=givers[k];
-    for(const r of shuffle(st.names.filter(x=>!used.has(x)&&!banned(g,x)))){
-      out[g]=r;used.add(r);if(go(k+1))return true;used.delete(r);
-    }
-    return false;
-  };
-  return go(0)?out:null;
-}
-
-$('fAdd').addEventListener('submit',e=>{e.preventDefault();const v=$('iName').value;if(v.trim()){addNames(v);$('iName').value=''}$('iName').focus()});
-$('iName').addEventListener('paste',e=>{const t=(e.clipboardData||{}).getData?.('text')||'';if(/[\n,;]/.test(t)){e.preventDefault();addNames(t)}});
-$('lNames').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const x=st.names[b.dataset.i];st.names.splice(b.dataset.i,1);st.ex=st.ex.filter(p=>!p.includes(x));clearDraw();say('');render()});
-$('bClear').addEventListener('click',()=>{if($('bClear').dataset.sure){st={names:[],ex:[],res:null,seen:[]};delete $('bClear').dataset.sure;$('bClear').textContent='Tout effacer';say('Liste vidée.');render()}else{$('bClear').dataset.sure=1;$('bClear').textContent='Confirmer ?';setTimeout(()=>{delete $('bClear').dataset.sure;$('bClear').textContent='Tout effacer'},3000)}});
-$('fEx').addEventListener('submit',e=>{e.preventDefault();const a=st.names[$('sA').value],b=st.names[$('sB').value];
-  if(!a||!b||a===b){say('Choisis deux personnes différentes.');return}
-  if(banned(a,b)){say('Cette exclusion existe déjà.');return}
-  st.ex.push([a,b]);clearDraw();say('');render()});
-$('lEx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.ex.splice(b.dataset.i,1);clearDraw();render()});
-$('bDraw').addEventListener('click',()=>{
-  if(st.names.length<2){say('Il faut au moins 2 participants.');return}
-  const r=draw();
-  if(!r){say('Impossible de faire un tirage avec ces exclusions. Retire-en une ou ajoute des participants.');return}
-  st.res=r;st.seen=[];$('dAll').open=false;say(`Tirage fait pour ${st.names.length} personnes. Chacun peut maintenant découvrir son nom.`);render();
-});
-$('bReset').addEventListener('click',()=>{clearDraw();say('Tirage annulé.');render()});
-$('tags').addEventListener('click',e=>{const b=e.target.closest('.tag');if(!b)return;cur=st.names[b.dataset.i];
-  $('cWho').textContent=`Bonjour ${cur} !`;$('cTo').textContent=st.res[cur];$('card').classList.add('closed');$('veil').classList.add('on');$('bOpen').focus()});
-$('bOpen').addEventListener('click',()=>{$('card').classList.remove('closed');$('bHide').focus()});
-const close=()=>{$('veil').classList.remove('on');$('cTo').textContent='';cur=null};
-$('bNo').addEventListener('click',close);
-$('bHide').addEventListener('click',()=>{if(cur&&!st.seen.includes(cur))st.seen.push(cur);close();render()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('veil').classList.contains('on'))close()});
-$('bCopy').addEventListener('click',async()=>{const t=st.names.map(x=>`${x} offre à ${st.res[x]}`).join('\n');
-  try{await navigator.clipboard.writeText(t);say('Résultats copiés.')}catch(e){say('Copie impossible ici, recopie le tableau à la main.')}});
-/* Import PDF */
-const CDN='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const load=src=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
-let libReady=null;
-const getLib=()=>libReady||(libReady=load(CDN+'pdf.worker.min.js').then(()=>load(CDN+'pdf.min.js')).then(()=>{const l=window.pdfjsLib;l.GlobalWorkerOptions.workerSrc=CDN+'pdf.worker.min.js';return l}));
-const SKIP=/^(liste|nom|noms|prénom|prenom|participants?|page|total|date|n°|numéro|numero)\b/i;
-const clean=l=>l.replace(/^\s*(\d+\s*[\.\)\-:]?|[-•*·▪●])\s*/,'').replace(/\s+/g,' ').trim();
-
-async function readPdf(file){
-  if(!file)return;
-  if(!/pdf$/i.test(file.type)&&!/\.pdf$/i.test(file.name)){say('Ce fichier n\'est pas un PDF.');return}
-  say('Lecture du PDF…');
-  try{
-    const lib=await getLib();
-    const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise;
-    const lines=[];
-    for(let p=1;p<=doc.numPages;p++){
-      const tc=await (await doc.getPage(p)).getTextContent();
-      const rows=[];
-      for(const it of tc.items){
-        if(!it.str||!it.str.trim())continue;
-        const y=it.transform[5],x=it.transform[4];
-        let r=rows.find(r=>Math.abs(r.y-y)<3);
-        if(!r){r={y,parts:[]};rows.push(r)}
-        r.parts.push({x,s:it.str});
-      }
-      rows.sort((a,b)=>b.y-a.y);
-      for(const r of rows)lines.push(r.parts.sort((a,b)=>a.x-b.x).map(p=>p.s).join(' '));
-    }
-    const seen=new Set(),cand=[];
-    for(const l of lines){const c=clean(l);const k=c.toLowerCase();
-      if(!c||!/\p{L}/u.test(c)||seen.has(k))continue;seen.add(k);
-      cand.push({t:c,on:c.length<=40&&!SKIP.test(c)&&!st.names.some(x=>x.toLowerCase()===k)});}
-    if(!cand.length){say('Aucun texte trouvé dans ce PDF. S\'il s\'agit d\'un document scanné (une photo), tape les noms à la main.');return}
-    $('lPick').innerHTML=cand.map((c,i)=>`<li><input type="checkbox" id="k${i}"${c.on?' checked':''} aria-label="Garder cette ligne"><input type="text" value="${esc(c.t)}" aria-label="Nom ${i+1}"></li>`).join('');
-    $('impInfo').textContent=`${cand.length} lignes trouvées dans « ${file.name} ». Vérifie les cases, corrige un nom si besoin, puis ajoute.`;
-    $('imp').hidden=false;say('');$('bImp').focus();
-  }catch(e){say('Impossible de lire ce PDF. Il est peut-être protégé ou abîmé.')}
-}
-$('fPdf').addEventListener('change',e=>{readPdf(e.target.files[0]);e.target.value=''});
-const dz=$('drop');
-['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
-['dragleave','drop'].forEach(t=>dz.addEventListener(t,()=>dz.classList.remove('over')));
-dz.addEventListener('drop',e=>{e.preventDefault();readPdf(e.dataTransfer.files[0])});
-const boxes=()=>[...$('lPick').querySelectorAll('input[type=checkbox]')];
-$('bAll').addEventListener('click',()=>boxes().forEach(b=>b.checked=true));
-$('bNone').addEventListener('click',()=>boxes().forEach(b=>b.checked=false));
-$('bCancel').addEventListener('click',()=>{$('imp').hidden=true;$('lPick').innerHTML=''});
-$('bImp').addEventListener('click',()=>{
-  const v=[...$('lPick').children].filter(li=>li.children[0].checked).map(li=>li.children[1].value.trim()).filter(Boolean);
-  if(!v.length){say('Aucun nom coché.');return}
-  $('imp').hidden=true;$('lPick').innerHTML='';addNames(v.join('\n'));
-  if(!$('msg').textContent)say(`${v.length} noms ajoutés depuis le PDF.`);
-});
-render();
-}
-</script>
 </body>
 </html>

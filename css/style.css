@@ -1,0 +1,509 @@
+/* ==========================================================================
+   Tirage au sort secret — feuille de styles
+   Thème : étiquettes cadeau accrochées à une ficelle.
+   Couleurs : vert sapin, étiquettes blanches, rouge ruban, or.
+   Polices : Young Serif (titres) + Figtree (texte).
+   ========================================================================== */
+
+
+/* 1. Variables
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+
+  --bg:   light-dark(#0f3d2e, #0a241c);
+  --band: light-dark(#145240, #0f3328);
+  --tag:  light-dark(#ffffff, #f4f1ea);
+  --mute: light-dark(#b9d3c7, #9fbcae);
+
+  --tag-ink:  #14231d;
+  --tag-mute: #4d5f57;
+  --ink:  #f2f7f4;
+  --red:  #e0303f;
+  --gold: #f2c14e;
+  --line: rgba(255, 255, 255, 0.18);
+
+  --font-title: "Young Serif", Georgia, serif;
+  --font-body:  Figtree, system-ui, sans-serif;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+
+/* 2. Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 var(--font-body);
+  overflow-x: clip;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font: 400 clamp(32px, 6vw, 50px)/1.05 var(--font-title);
+  text-wrap: balance;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font: 400 24px/1.2 var(--font-title);
+}
+
+table {
+  width: 100%;
+  margin-top: 14px;
+  border-collapse: collapse;
+  background: var(--band);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+td,
+th {
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+details {
+  margin-top: 18px;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--mute);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+
+/* 3. Formulaires et boutons
+   ========================================================================== */
+
+input,
+select {
+  min-height: 44px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--tag-ink);
+  background: var(--tag);
+  border: 2px solid transparent;
+  border-radius: 10px;
+}
+
+input  { flex: 1 1 220px; }
+select { flex: 1 1 150px; }
+
+button {
+  min-height: 44px;
+  padding: 0 18px;
+  font: 600 16px/1 var(--font-body);
+  color: var(--tag-ink);
+  background: var(--tag);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.btn-red {
+  color: #fff;
+  background: var(--red);
+}
+
+.btn-ghost {
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--line);
+}
+
+
+/* 4. Mise en page
+   ========================================================================== */
+
+.band {
+  padding: clamp(24px, 4vw, 52px) max(5vw, 16px);
+}
+
+.band + .band {
+  border-top: 1px solid var(--line);
+}
+
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.row--spaced {
+  margin-top: 12px;
+}
+
+
+/* 5. Textes
+   ========================================================================== */
+
+.lead {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--mute);
+}
+
+.hint {
+  margin: 4px 0 14px;
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.empty {
+  margin-top: 12px;
+  color: var(--mute);
+  font-style: italic;
+}
+
+.msg {
+  min-height: 24px;
+  margin-top: 10px;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+/* Masqué visuellement mais accessible aux lecteurs d'écran. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+
+/* 6. Pastilles (participants, exclusions)
+   ========================================================================== */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 14px;
+  background: var(--band);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.chips li button {
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  font-size: 20px;
+  color: var(--mute);
+  background: transparent;
+}
+
+.chips li button:hover {
+  color: #fff;
+}
+
+
+/* 7. Import PDF
+   ========================================================================== */
+
+.drop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 16px;
+  padding: 18px;
+  text-align: center;
+  border: 2px dashed var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.drop span {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.drop:hover,
+.drop.is-over {
+  background: var(--band);
+  border-color: var(--gold);
+}
+
+.drop:focus-within {
+  outline: 3px solid var(--gold);
+}
+
+.import-panel {
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--band);
+  border-radius: 14px;
+}
+
+.pick {
+  display: grid;
+  gap: 6px;
+  max-height: 340px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.pick li {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.pick input[type="checkbox"] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  accent-color: var(--red);
+}
+
+.pick input[type="text"] {
+  flex: 1 1 auto;
+  min-height: 40px;
+}
+
+
+/* 8. Ficelle et étiquettes
+   ========================================================================== */
+
+.string {
+  position: relative;
+  margin-top: 26px;
+  padding-top: 30px;
+}
+
+.string::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: -5vw;
+  right: -5vw;
+  height: 3px;
+  background: var(--red);
+  border-radius: 2px;
+}
+
+.tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 22px 16px;
+}
+
+.tag {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-height: 120px;
+  padding: 26px 12px 16px;
+  text-align: center;
+  color: var(--tag-ink);
+  background: var(--tag);
+  border: 0;
+  border-radius: 8px 8px 14px 14px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transform-origin: 50% -20px;
+  transition: transform 0.3s;
+}
+
+/* Trou de l'étiquette */
+.tag::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  background: var(--bg);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+
+/* Fil qui relie l'étiquette à la ficelle */
+.tag::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 2px;
+  height: 28px;
+  background: var(--gold);
+}
+
+.tag:hover {
+  transform: rotate(-3deg);
+}
+
+.tag__name {
+  font: 400 20px/1.15 var(--font-title);
+  overflow-wrap: anywhere;
+}
+
+.tag__status {
+  color: var(--tag-mute);
+  font-size: 13px;
+}
+
+.tag.is-seen {
+  background: #dfe9e3;
+}
+
+.tag.is-seen .tag__status {
+  color: var(--red);
+  font-weight: 700;
+}
+
+
+/* 9. Fenêtre de révélation
+   ========================================================================== */
+
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 20, 15, 0.82);
+}
+
+.veil.is-open {
+  display: flex;
+}
+
+.card {
+  width: 100%;
+  max-width: 420px;
+  padding: 30px 24px;
+  text-align: center;
+  color: var(--tag-ink);
+  background: var(--tag);
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+}
+
+.card .row {
+  justify-content: center;
+}
+
+.card .hint {
+  color: var(--tag-mute);
+}
+
+.card .btn-ghost {
+  color: var(--tag-ink);
+  border-color: #c9d6cf;
+}
+
+.card__who {
+  margin: 0;
+  font-weight: 600;
+}
+
+.card__label {
+  margin: 14px 0 0;
+}
+
+.card__target {
+  margin: 10px 0 18px;
+  font: 400 clamp(34px, 9vw, 48px)/1.05 var(--font-title);
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+
+.card__gift {
+  display: none;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+}
+
+/* La carte a deux états : fermée (cadeau emballé) ou ouverte (nom visible). */
+.card.is-closed .card__gift       { display: block; }
+.card.is-closed .card__open       { display: none; }
+.card:not(.is-closed) .card__shut { display: none; }
+
+
+/* 10. Responsive et accessibilité
+   ========================================================================== */
+
+@media (max-width: 600px) {
+  .tags {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tag__name {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tag {
+    transition: none;
+  }
+
+  .tag:hover {
+    transform: none;
+  }
+}
