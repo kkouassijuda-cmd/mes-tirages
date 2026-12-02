@@ -134,20 +134,6 @@ th {
   text-transform: uppercase;
 }
 
-details {
-  margin-top: 22px;
-}
-
-summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  color: var(--ink-soft);
-  font-weight: 700;
-  text-decoration: underline dotted;
-  text-underline-offset: 4px;
-  cursor: pointer;
-}
 
 
 /* 3. Formulaires et boutons
@@ -195,10 +181,15 @@ button:disabled {
   cursor: not-allowed;
 }
 
+input:disabled,
+select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 input:focus-visible,
 select:focus-visible,
-button:focus-visible,
-summary:focus-visible {
+button:focus-visible {
   outline: 2px dashed var(--red);
   outline-offset: 3px;
 }
@@ -321,12 +312,18 @@ main .band:first-child {
 }
 
 /* Masqué visuellement mais accessible aux lecteurs d'écran. */
-.sr-only {
+.sr-only,
+.sr-only:disabled {
   position: absolute;
   width: 1px;
   height: 1px;
+  padding: 0;
+  margin: -1px;
+  border: 0;
   opacity: 0;
   overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 
@@ -371,6 +368,26 @@ main .band:first-child {
 
 .chips li button:hover {
   color: var(--red);
+}
+
+/* Liste verrouillée pendant un tirage : on cache les croix de suppression. */
+.chips li button:disabled {
+  display: none;
+}
+
+.chips li:has(button:disabled) {
+  padding-right: 12px;
+  min-height: 36px;
+}
+
+.lock-note {
+  max-width: 62ch;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  border: 2px dashed var(--red);
+  border-radius: 4px;
 }
 
 
@@ -467,6 +484,13 @@ main .band:first-child {
 .drop:focus-within {
   outline: 2px dashed var(--red);
   outline-offset: 3px;
+}
+
+.drop.is-disabled {
+  opacity: 0.45;
+  border-color: var(--ink-soft);
+  cursor: not-allowed;
+  pointer-events: none;
 }
 
 .import-panel {
@@ -718,6 +742,70 @@ main .band:first-child {
 .card.is-closed .card__gift       { display: block; }
 .card.is-closed .card__open       { display: none; }
 .card:not(.is-closed) .card__shut { display: none; }
+
+
+/* 10 bis. Organisateur : résultats et fenêtre du code
+   ========================================================================== */
+
+.organizer {
+  margin-top: 26px;
+}
+
+.pin-dialog {
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 26px 24px;
+  color: var(--ink);
+  background: var(--grain), var(--card);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 4px 6px 0 var(--ink);
+  overflow-y: auto;
+}
+
+.pin-dialog::backdrop {
+  background: rgba(30, 24, 20, 0.82);
+}
+
+.pin-dialog__title {
+  margin: 0 0 6px;
+  font: 400 26px/1.2 var(--font-title);
+}
+
+.pin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Grand champ façon cadenas à 4 chiffres. */
+.pin-field input {
+  flex: none; /* annule la règle générale « flex: 1 1 220px » (ici l'axe est vertical) */
+  height: 56px;
+  width: 100%;
+  max-width: 220px;
+  font: 700 28px/1 var(--font-body);
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+
+.pin-field[hidden] {
+  display: none;
+}
+
+.pin-error {
+  min-height: 22px;
+  margin: 10px 0 14px;
+  color: var(--red);
+  font-weight: 700;
+}
+
+.pin-dialog .row > button {
+  flex: 1 1 auto;
+}
 
 
 /* 11. Avertissement « ouvert comme fichier »

@@ -1,0 +1,7 @@
+pdf.js (pdfjs-dist) 3.11.174 — https://github.com/mozilla/pdf.js
+Licence : Apache 2.0 (voir LICENSE).
+Copie depuis le paquet npm pdfjs-dist@3.11.174
+(integrite verifiee : sha512-TdTZPf1trZ8/UFu5Cx/GXB7GZM30LT+wWUNfsi6Bq8ePLnb+woNKtDymI2mxZYBpMbonNFqKmiz684DIfnd8dA==).
+
+Securite : CVE-2024-4367 est neutralisee par isEvalSupported: false (js/pdf-reader.js)
+et par la Content-Security-Policy sans unsafe-eval (vercel.json).

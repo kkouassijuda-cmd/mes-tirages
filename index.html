@@ -40,9 +40,12 @@
         <p class="hint">
           Tape un ou plusieur noms. Tu peux aussi coller plusieurs noms séparés par des virgules.
         </p>
+        <p class="lock-note" id="lock-note" hidden>
+          Tirage en cours : la liste est verrouillée. Pour la modifier, annule le tirage avec le code organisateur.
+        </p>
 
         <form id="add-form" class="row">
-          <input id="name-input" placeholder="Ex. : Paul, Marc, Julie" autocomplete="off" aria-label="Nom du participant">
+          <input id="name-input" maxlength="2000" placeholder="Ex. : Paul, Marc, Julie" autocomplete="off" aria-label="Nom du participant">
           <button type="submit" class="btn-red">Ajouter</button>
           <span class="confirm">
             <button type="button" class="btn-ghost" id="clear-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="clear-confirm">Tout effacer</button>
@@ -105,6 +108,10 @@
           <button type="button" class="btn-red" id="draw-btn">Lancer le tirage</button>
           <button type="button" class="btn-ghost" id="reset-btn" hidden>Annuler le tirage</button>
         </div>
+        <p class="hint" id="draw-hint">
+          Au lancement, tu choisiras un code organisateur à 4 chiffres. Il protège les résultats
+          et empêche quelqu'un de refaire le tirage à ta place.
+        </p>
         <p class="msg" id="message" role="status"></p>
 
         <div id="results-zone" hidden>
@@ -114,22 +121,50 @@
             <div class="tags" id="tags"></div>
           </div>
 
-          <details id="all-results">
-            <summary>Organisateur : voir tous les résultats</summary>
-            <table>
-              <thead>
-                <tr><th>Qui offre</th><th>À qui</th></tr>
-              </thead>
-              <tbody id="results-table"></tbody>
-            </table>
-            <div class="row row--spaced">
-              <button type="button" class="btn-ghost" id="copy-btn">Copier les résultats</button>
+          <div class="organizer">
+            <button type="button" class="btn-ghost" id="show-results-btn">Organisateur : voir tous les résultats</button>
+
+            <div id="results-panel" hidden>
+              <table>
+                <thead>
+                  <tr><th>Qui offre</th><th>À qui</th></tr>
+                </thead>
+                <tbody id="results-table"></tbody>
+              </table>
+              <div class="row row--spaced">
+                <button type="button" class="btn-ghost" id="copy-btn">Copier les résultats</button>
+                <button type="button" class="btn-ghost" id="hide-results-btn">Cacher les résultats</button>
+              </div>
             </div>
-          </details>
+          </div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Code organisateur (4 chiffres) -->
+  <dialog class="pin-dialog" id="pin-dialog" aria-labelledby="pin-title" aria-describedby="pin-text">
+    <form id="pin-form" novalidate>
+      <h3 class="pin-dialog__title" id="pin-title"></h3>
+      <p class="hint" id="pin-text"></p>
+
+      <label class="pin-field">
+        <span>Code organisateur</span>
+        <input id="pin-input" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+      </label>
+      <label class="pin-field" id="pin-confirm-field" hidden>
+        <span>Retape le code</span>
+        <input id="pin-confirm" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••">
+      </label>
+
+      <p class="pin-error" id="pin-error" role="alert"></p>
+
+      <div class="row">
+        <button type="submit" class="btn-red" id="pin-ok-btn">Valider</button>
+        <button type="button" class="btn-ghost" id="pin-cancel-btn">Annuler</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Fenêtre de révélation secrète -->
   <div class="veil" id="reveal" role="dialog" aria-modal="true" aria-labelledby="reveal-who">

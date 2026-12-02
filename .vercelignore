@@ -1,0 +1,7 @@
+# Fichiers inutiles en ligne : ils ne sont pas publiés sur Vercel.
+tests/
+README.md
+package.json
+.editorconfig
+.gitattributes
+.gitignore

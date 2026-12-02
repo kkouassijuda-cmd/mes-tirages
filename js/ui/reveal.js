@@ -28,18 +28,22 @@ function close() {
 
 function onTagClick(event) {
   const tag = event.target.closest('.tag');
-  if (tag) open(state.names[tag.dataset.index]);
+  if (tag && state.results) open(state.names[tag.dataset.index]);
 }
 
+/**
+ * Ouvrir le cadeau marque tout de suite l'étiquette « Déjà regardé » :
+ * impossible de regarder le nom de quelqu'un d'autre puis de fermer (Échap…) sans laisser de trace.
+ */
 function onUnwrap() {
+  markSeen(currentGiver);
+  render();
   $('reveal-card').classList.remove('is-closed');
   $('reveal-hide-btn').focus();
 }
 
 function onHide() {
-  markSeen(currentGiver);
   close();
-  render();
 }
 
 function onKeydown(event) {

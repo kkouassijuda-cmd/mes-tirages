@@ -2,13 +2,19 @@
  * Section 2 : paires de personnes qui ne doivent pas se tirer l'une l'autre.
  */
 
-import { state, clearDraw } from '../state.js';
+import { state, isLocked, MAX_EXCLUSIONS } from '../state.js';
 import { isForbidden } from '../draw.js';
 import { $, showMessage } from '../utils.js';
+import { LOCKED_MESSAGE } from './participants.js';
 import { render } from './render.js';
 
 function onSubmit(event) {
   event.preventDefault();
+  if (isLocked()) {
+    showMessage(LOCKED_MESSAGE);
+    return;
+  }
+
   const a = state.names[$('exclusion-a').value];
   const b = state.names[$('exclusion-b').value];
 
@@ -20,18 +26,20 @@ function onSubmit(event) {
     showMessage('Cette exclusion existe déjà.');
     return;
   }
+  if (state.exclusions.length >= MAX_EXCLUSIONS) {
+    showMessage(`Trop d'exclusions (${MAX_EXCLUSIONS} maximum).`);
+    return;
+  }
 
   state.exclusions.push([a, b]);
-  clearDraw();
   showMessage('');
   render();
 }
 
 function onRemove(event) {
   const button = event.target.closest('button');
-  if (!button) return;
+  if (!button || isLocked()) return;
   state.exclusions.splice(Number(button.dataset.index), 1);
-  clearDraw();
   render();
 }
 

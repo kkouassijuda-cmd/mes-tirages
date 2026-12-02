@@ -3,10 +3,10 @@
  * glisser-déposer, puis vérification des lignes avant l'ajout.
  */
 
-import { hasName } from '../state.js';
-import { isPdfFile, readPdfLines, linesToCandidates } from '../pdf-reader.js';
+import { hasName, isLocked } from '../state.js';
+import { isPdfFile, readPdfLines, linesToCandidates, PdfLimitError } from '../pdf-reader.js';
 import { $, escapeHtml, showMessage, currentMessage } from '../utils.js';
-import { addNamesAndRender } from './participants.js';
+import { addNamesAndRender, LOCKED_MESSAGE } from './participants.js';
 
 function showPanel(candidates, fileName) {
   $('import-list').innerHTML = candidates
@@ -31,6 +31,10 @@ function hidePanel() {
 
 async function importFile(file) {
   if (!file) return;
+  if (isLocked()) {
+    showMessage(LOCKED_MESSAGE);
+    return;
+  }
   if (!isPdfFile(file)) {
     showMessage("Ce fichier n'est pas un PDF.");
     return;
@@ -47,8 +51,10 @@ async function importFile(file) {
     }
     showMessage('');
     showPanel(candidates, file.name);
-  } catch {
-    showMessage('Impossible de lire ce PDF. Il est peut-être protégé ou abîmé.');
+  } catch (error) {
+    showMessage(error instanceof PdfLimitError
+      ? error.message
+      : 'Impossible de lire ce PDF. Il est peut-être protégé ou abîmé.');
   }
 }
 

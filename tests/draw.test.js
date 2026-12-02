@@ -27,6 +27,21 @@ test('les exclusions sont respectées dans les deux sens', () => {
   }
 });
 
+test('500 participants avec exclusions piégées : réponse rapide et exacte', () => {
+  const names = Array.from({ length: 500 }, (_, i) => `P${i}`);
+  const time = (fn) => { const start = performance.now(); const r = fn(); return [r, performance.now() - start]; };
+
+  // P0 ne peut offrir qu'à P499 : un tirage existe, il doit être trouvé.
+  const [possible, t1] = time(() => drawAssignments(names, names.slice(1, 499).map((x) => ['P0', x])));
+  assert.equal(possible.P0, 'P499');
+  assert.ok(t1 < 1000, `trop lent : ${t1} ms`);
+
+  // P0 exclu avec tout le monde : impossible, et la réponse doit être immédiate.
+  const [impossible, t2] = time(() => drawAssignments(names, names.slice(1).map((x) => ['P0', x])));
+  assert.equal(impossible, null);
+  assert.ok(t2 < 1000, `trop lent : ${t2} ms`);
+});
+
 test('renvoie null quand aucun tirage n\'est possible', () => {
   assert.equal(drawAssignments(['Awa', 'Marc'], [['Awa', 'Marc']]), null);
   assert.equal(drawAssignments(['Awa']), null);

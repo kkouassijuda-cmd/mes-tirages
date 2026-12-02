@@ -27,6 +27,8 @@ npm test
 index.html              Structure de la page (HTML uniquement)
 css/style.css           Tous les styles
 img/                    Icônes du site (onglet du navigateur, écran d'accueil)
+vendor/pdfjs/           pdf.js 3.11.174, hébergé avec le site (voir VERSION.txt)
+vercel.json             En-têtes de sécurité envoyés par Vercel
 js/
   main.js               Point d'entrée : branche chaque section
   state.js              Données (participants, exclusions, résultats) + sauvegarde
@@ -45,6 +47,29 @@ tests/
   draw.test.js          Tests de l'algorithme
   pdf-layout.test.js    Tests de la lecture des tableaux PDF
 ```
+
+## Sécurité
+
+- **XSS** : tout texte saisi passe par `escapeHtml` avant d'être inséré dans la page.
+- **Content-Security-Policy** (`vercel.json`) : seuls les scripts du site lui-même peuvent
+  s'exécuter ; pas de script en ligne, pas d'`eval`, pas d'iframe autour du site.
+- **pdf.js hébergé localement** (`vendor/pdfjs/`) : aucun script ne vient d'un domaine tiers.
+  La faille CVE-2024-4367 est neutralisée par `isEvalSupported: false` et par la CSP.
+- **Limites** : PDF de 10 Mo et 50 pages maximum, 500 participants, 60 caractères par nom, 2000 exclusions.
+- **Données sauvegardées** : relues et validées au chargement (`sanitizeState`), jamais utilisées telles quelles.
+- **Code organisateur (4 chiffres)** : choisi au lancement du tirage, il protège « voir tous les
+  résultats », « refaire », « annuler » et « tout effacer ». Seule une empreinte SHA-256 salée est
+  enregistrée. 5 erreurs = blocage de 60 s (même après rechargement). Pendant un tirage, la liste
+  est verrouillée. *Code oublié :* vider les données du site dans le navigateur.
+- **Anti-triche** : ouvrir un cadeau marque l'étiquette « Déjà regardé » immédiatement, même si
+  la fenêtre est fermée avec Échap.
+- **Tirage** : couplage parfait (algorithme de Kuhn) avec le hasard cryptographique du navigateur
+  (`crypto.getRandomValues`) — quelques millisecondes même avec 500 participants.
+- **Noms** : caractères invisibles retirés (`normalizeName`), pour éviter les faux doublons.
+- **`npm start`** n'écoute que sur `localhost` (invisible depuis le Wi-Fi).
+
+**Limite connue :** sans serveur, les résultats sont stockés dans le navigateur de l'ordinateur
+qui fait le tirage ; une personne qui maîtrise les outils de développement (F12) peut les lire.
 
 ## Mise en ligne
 

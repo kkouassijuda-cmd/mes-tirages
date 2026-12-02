@@ -1,17 +1,30 @@
 /**
  * Lecture d'un PDF et sélection des lignes qui ressemblent à des noms.
- * La bibliothèque pdf.js n'est téléchargée qu'au premier import.
+ * La bibliothèque pdf.js est hébergée avec le site (dossier vendor/) et n'est
+ * chargée qu'au premier import.
  */
 
 import { extractEntries } from './pdf-layout.js';
 
-const PDFJS_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+/** pdf.js est servi par notre propre site : aucun script ne vient d'un domaine tiers. */
+const PDFJS_SCRIPT = new URL('../vendor/pdfjs/pdf.min.js', import.meta.url).href;
+const PDFJS_WORKER = new URL('../vendor/pdfjs/pdf.worker.min.js', import.meta.url).href;
+
+/** Limites contre les fichiers énormes qui bloqueraient le navigateur. */
+export const MAX_PDF_SIZE_MB = 10;
+export const MAX_PDF_PAGES = 50;
+
+/** Erreur « fichier trop gros » : son message peut être montré tel quel à l'utilisateur. */
+export class PdfLimitError extends Error {}
 
 /** Lignes décochées par défaut : titres et en-têtes de colonnes. */
 const HEADER_PATTERN =
   /^(liste|noms?|prénoms?|prenoms?|participants?|page|total|date|n°|numéro|numero)(?=$|[\s:.,'’-])/i;
 
 const MAX_NAME_LENGTH = 40;
+
+/** Nombre maximal de lignes proposées à l'utilisateur après lecture d'un PDF. */
+const MAX_CANDIDATES = 1000;
 
 let pdfjsPromise = null;
 
@@ -26,14 +39,12 @@ function loadScript(src) {
 }
 
 function loadPdfJs() {
-  // Le worker est chargé en premier : il sert de secours si le navigateur refuse le Web Worker.
-  pdfjsPromise ??= loadScript(`${PDFJS_CDN}pdf.worker.min.js`)
-    .then(() => loadScript(`${PDFJS_CDN}pdf.min.js`))
-    .then(() => {
-      const lib = window.pdfjsLib;
-      lib.GlobalWorkerOptions.workerSrc = `${PDFJS_CDN}pdf.worker.min.js`;
-      return lib;
-    });
+  pdfjsPromise ??= loadScript(PDFJS_SCRIPT).then(() => {
+    const lib = window.pdfjsLib;
+    // Le PDF est analysé dans un Web Worker, à part de la page.
+    lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+    return lib;
+  });
   return pdfjsPromise;
 }
 
@@ -50,10 +61,23 @@ const toItem = (item) => ({
 
 /** Extrait les textes d'un fichier PDF dans l'ordre de lecture (colonnes et numéros compris). */
 export async function readPdfLines(file) {
-  const pdfjs = await loadPdfJs();
-  const doc = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
-  const pages = [];
+  if (file.size > MAX_PDF_SIZE_MB * 1024 * 1024) {
+    throw new PdfLimitError(`Ce PDF est trop lourd (maximum ${MAX_PDF_SIZE_MB} Mo).`);
+  }
 
+  const pdfjs = await loadPdfJs();
+  const doc = await pdfjs.getDocument({
+    data: await file.arrayBuffer(),
+    // Sécurité (CVE-2024-4367) : interdit à pdf.js de générer du code à partir des polices du PDF.
+    isEvalSupported: false,
+  }).promise;
+
+  if (doc.numPages > MAX_PDF_PAGES) {
+    await doc.destroy();
+    throw new PdfLimitError(`Ce PDF a trop de pages (maximum ${MAX_PDF_PAGES}).`);
+  }
+
+  const pages = [];
   for (let pageNumber = 1; pageNumber <= doc.numPages; pageNumber++) {
     const page = await doc.getPage(pageNumber);
     const { items } = await page.getTextContent();
@@ -73,6 +97,7 @@ export function linesToCandidates(lines, isAlreadyInList) {
   const candidates = [];
 
   for (const line of lines) {
+    if (candidates.length >= MAX_CANDIDATES) break;
     const text = line.replace(/\s+/g, ' ').trim();
     const key = text.toLowerCase();
     if (!text || !/\p{L}/u.test(text) || seen.has(key)) continue;
