@@ -382,16 +382,17 @@ main .band:first-child {
   display: inline-flex;
 }
 
+/* S'ouvre sous le bouton : il y a toujours de la place, contrairement au-dessus (l'en-tête). */
 .confirm__bubble {
   position: absolute;
-  bottom: calc(100% + 14px);
+  top: calc(100% + 14px);
   right: 0;
   z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 12px;
   width: max-content;
-  max-width: min(320px, calc(100vw - 32px));
+  max-width: min(340px, calc(100vw - 32px));
   padding: 16px;
   background: var(--card);
   border: 2px solid var(--ink);
@@ -407,15 +408,20 @@ main .band:first-child {
 .confirm__bubble::after {
   content: "";
   position: absolute;
-  top: 100%;
+  bottom: 100%;
   right: 28px;
   width: 14px;
   height: 14px;
-  margin-top: -7px;
+  margin-bottom: -7px;
   background: var(--card);
-  border-right: 2px solid var(--ink);
-  border-bottom: 2px solid var(--ink);
+  border-top: 2px solid var(--ink);
+  border-left: 2px solid var(--ink);
   transform: rotate(45deg);
+}
+
+/* Les deux boutons se partagent la largeur de la bulle. */
+.confirm__bubble .row > button {
+  flex: 1 1 auto;
 }
 
 .confirm__text {
@@ -817,15 +823,12 @@ main .band:first-child {
     padding: 8px 10px;
   }
 
-  /* Sur téléphone, le bouton « Tout effacer » passe à gauche : l'info-bulle s'aligne sur lui. */
+  /* Sur téléphone, « Tout effacer » finit toujours au bord droit du formulaire :
+     la bulle s'y aligne et prend toute la largeur utile de l'écran. */
   .confirm__bubble {
-    left: 0;
-    right: auto;
-  }
-
-  .confirm__bubble::after {
-    left: 28px;
-    right: auto;
+    right: 0;
+    width: calc(100vw - 2 * max(5vw, 16px));
+    max-width: none;
   }
 
   .tags {
