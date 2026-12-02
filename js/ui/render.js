@@ -65,6 +65,18 @@ function renderDraw({ names, results, seen }) {
     ? names.map((name) => `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml(results[name])}</td></tr>`).join('')
     : '';
 
+  const showLinks = hasDraw && view.linksVisible;
+  $('links-panel').hidden = !showLinks;
+  $('show-links-btn').hidden = showLinks;
+  // Seulement les prénoms : la liste ne révèle pas qui offre à qui.
+  $('links-list').innerHTML = showLinks
+    ? names.map((name, i) => `
+        <li>
+          <span>${escapeHtml(name)}</span>
+          <button type="button" class="btn-ghost" data-index="${i}">QR code et lien</button>
+        </li>`).join('')
+    : '';
+
   if (!hasDraw) {
     $('tags').innerHTML = '';
     return;

@@ -11,13 +11,17 @@ import { askNewPin, askPinCheck } from './pin-dialog.js';
 import { view } from './view-state.js';
 import { render } from './render.js';
 
+const LINKS_NOTE = 'Les liens et QR codes déjà envoyés ne seront plus bons.';
+
 const IMPOSSIBLE_MESSAGE =
   'Impossible de faire un tirage avec ces exclusions. Retire-en une ou ajoute des participants.';
 
 function applyDraw(results) {
   state.results = results;
   state.seen = [];
+  state.drawnAt = Date.now();
   view.resultsVisible = false;
+  view.linksVisible = false;
   showMessage(`Tirage fait pour ${state.names.length} personnes. Chacun peut maintenant découvrir son nom.`);
   render();
 }
@@ -51,8 +55,8 @@ async function redraw() {
   const ok = await askPinCheck({
     title: 'Refaire le tirage ?',
     text: seen
-      ? `${seen} personne(s) ont déjà découvert leur nom. Le nouveau tirage remplace tout : chacun devra regarder à nouveau.`
-      : 'Le nouveau tirage remplace le précédent.',
+      ? `${seen} personne(s) ont déjà découvert leur nom. Le nouveau tirage remplace tout : chacun devra regarder à nouveau. ${LINKS_NOTE}`
+      : `Le nouveau tirage remplace le précédent. ${LINKS_NOTE}`,
     confirmLabel: 'Refaire le tirage',
   });
   if (!ok) return;
@@ -80,6 +84,7 @@ async function onReset() {
 
   clearDraw();
   view.resultsVisible = false;
+  view.linksVisible = false;
   showMessage('Tirage annulé.');
   render();
 }

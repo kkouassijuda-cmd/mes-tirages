@@ -5,4 +5,5 @@
  */
 export const view = {
   resultsVisible: false,
+  linksVisible: false, // liste des liens / QR codes à envoyer
 };

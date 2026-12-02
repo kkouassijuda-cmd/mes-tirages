@@ -5,6 +5,7 @@
  * state.exclusions     : paires [a, b] qui ne doivent pas se tirer
  * state.results        : { donneur: receveur } ou null si pas de tirage
  * state.seen           : participants ayant déjà ouvert leur cadeau
+ * state.drawnAt        : date (ms) du tirage, affichée sur les liens personnels
  * state.pin            : { salt, hash } du code organisateur (jamais le code en clair), ou null
  * state.pinFailures    : nombre de codes faux d'affilée
  * state.pinLockedUntil : date (ms) jusqu'à laquelle la saisie du code est bloquée
@@ -24,6 +25,7 @@ const emptyState = () => ({
   exclusions: [],
   results: null,
   seen: [],
+  drawnAt: 0,
   pin: null,
   pinFailures: 0,
   pinLockedUntil: 0,
@@ -86,6 +88,7 @@ export function sanitizeState(saved) {
     for (const giver of state.names) state.results[giver] = results[giver];
     state.seen = Array.isArray(saved.seen) ? saved.seen.filter(inList) : [];
     state.pin = { salt: saved.pin.salt, hash: saved.pin.hash };
+    if (isNonNegativeInteger(saved.drawnAt)) state.drawnAt = saved.drawnAt;
     if (isNonNegativeInteger(saved.pinFailures)) state.pinFailures = saved.pinFailures;
     if (isNonNegativeInteger(saved.pinLockedUntil)) state.pinLockedUntil = saved.pinLockedUntil;
   }
@@ -123,6 +126,7 @@ export const isLocked = () => Boolean(state.results);
 export function clearDraw() {
   state.results = null;
   state.seen = [];
+  state.drawnAt = 0;
   state.pin = null;
   state.pinFailures = 0;
   state.pinLockedUntil = 0;

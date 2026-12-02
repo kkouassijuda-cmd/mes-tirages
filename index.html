@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/style.css">
 
   <script src="js/file-protocol-warning.js"></script>
+  <script src="vendor/qrcode/qrcode.js"></script>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -122,7 +123,19 @@
           </div>
 
           <div class="organizer">
-            <button type="button" class="btn-ghost" id="show-results-btn">Organisateur : voir tous les résultats</button>
+            <div class="row">
+              <button type="button" class="btn-ghost" id="show-links-btn">Participants à distance : QR codes et liens</button>
+              <button type="button" class="btn-ghost" id="show-results-btn">Organisateur : voir tous les résultats</button>
+            </div>
+
+            <div class="links-panel" id="links-panel" hidden>
+              <p class="hint">
+                Envoie à chacun son QR code et son lien : il ne verra que son propre résultat.
+                Si tu participes aussi, n'ouvre pas les liens des autres.
+              </p>
+              <ul class="links-list" id="links-list"></ul>
+              <button type="button" class="btn-ghost" id="hide-links-btn">Cacher les liens</button>
+            </div>
 
             <div id="results-panel" hidden>
               <table>
@@ -164,6 +177,27 @@
         <button type="button" class="btn-ghost" id="pin-cancel-btn">Annuler</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- QR code + lien personnel d'un participant -->
+  <dialog class="pin-dialog share-dialog" id="share-dialog" aria-labelledby="share-title">
+    <h3 class="pin-dialog__title" id="share-title"></h3>
+    <p class="hint">Scanne le QR code, ou clique sur le lien juste en dessous.</p>
+
+    <div class="share-qr" id="share-qr"></div>
+    <a class="share-link" id="share-link" target="_blank" rel="noopener noreferrer"></a>
+
+    <div class="share-actions">
+      <button type="button" class="btn-red" id="share-native-btn" hidden>Partager</button>
+      <a class="btn-link" id="share-whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <button type="button" class="btn-ghost" id="share-copy-btn">Copier le message</button>
+      <button type="button" class="btn-ghost" id="share-download-btn">Télécharger l'image</button>
+    </div>
+    <p class="hint share-status" id="share-status" role="status"></p>
+
+    <div class="row">
+      <button type="button" class="btn-ghost" id="share-close-btn">Fermer</button>
+    </div>
   </dialog>
 
   <!-- Fenêtre de révélation secrète -->

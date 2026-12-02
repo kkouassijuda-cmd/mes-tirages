@@ -8,6 +8,7 @@ import { initExclusions } from './ui/exclusions.js';
 import { initDrawSection } from './ui/draw-section.js';
 import { initReveal } from './ui/reveal.js';
 import { initPinDialog } from './ui/pin-dialog.js';
+import { initShare } from './ui/share.js';
 import { render } from './ui/render.js';
 
 initPinDialog();
@@ -16,4 +17,5 @@ initPdfImport();
 initExclusions();
 initDrawSection();
 initReveal();
+initShare();
 render();

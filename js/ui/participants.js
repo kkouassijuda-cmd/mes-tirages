@@ -76,6 +76,7 @@ function closeConfirm({ restoreFocus = true } = {}) {
 function clearAll() {
   resetState();
   view.resultsVisible = false;
+  view.linksVisible = false;
   showMessage('Liste vidée.');
   render();
 }
