@@ -220,7 +220,12 @@ summary:focus-visible {
 
 .band {
   position: relative;
-  padding: clamp(28px, 4.5vw, 56px) max(5vw, 16px);
+  /* env(safe-area-inset-*) : évite l'encoche des iPhone en mode paysage. */
+  padding:
+    clamp(28px, 4.5vw, 56px)
+    max(5vw, 16px, env(safe-area-inset-right))
+    clamp(28px, 4.5vw, 56px)
+    max(5vw, 16px, env(safe-area-inset-left));
 }
 
 /* Étapes 1, 2, 3 : espacement plus serré entre les sections. */
@@ -233,7 +238,7 @@ main .band:first-child {
 }
 
 .wrap {
-  max-width: 940px;
+  max-width: var(--wrap-width, 940px);
   margin: 0 auto;
 }
 
@@ -506,13 +511,13 @@ main .band:first-child {
   padding-top: 34px;
 }
 
-/* Ficelle torsadée. */
+/* Ficelle torsadée, tendue d'un bord à l'autre de l'écran quelle que soit sa largeur. */
 .string::before {
   content: "";
   position: absolute;
   top: 10px;
-  left: calc(-1 * max(5vw, 16px));
-  right: calc(-1 * max(5vw, 16px));
+  left: calc(50% - 50vw);
+  right: calc(50% - 50vw);
   height: 4px;
   background: repeating-linear-gradient(60deg, var(--twine-a) 0 3px, var(--twine-b) 3px 6px);
   border-radius: 2px;
@@ -555,8 +560,11 @@ main .band:first-child {
 .tag:nth-child(4n + 3) { --tilt: -0.8deg; }
 .tag:nth-child(4n)     { --tilt: 2.2deg; }
 
-.tag:hover {
-  transform: rotate(calc(var(--tilt) * -2));
+/* Le balancement au survol seulement avec une souris : sur écran tactile il resterait bloqué. */
+@media (hover: hover) {
+  .tag:hover {
+    transform: rotate(calc(var(--tilt) * -2));
+  }
 }
 
 .tag:active:not(:disabled) {
@@ -628,6 +636,7 @@ main .band:first-child {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  overflow-y: auto; /* écran très bas : on peut faire défiler la carte */
   background: rgba(30, 24, 20, 0.86);
 }
 
@@ -638,6 +647,7 @@ main .band:first-child {
 .card {
   width: 100%;
   max-width: 420px;
+  margin: auto; /* reste centrée, et entièrement atteignable si elle dépasse */
   padding: 32px 26px;
   text-align: center;
   color: var(--tag-ink);
@@ -726,7 +736,87 @@ main .band:first-child {
 /* 12. Responsive et accessibilité
    ========================================================================== */
 
+/* Grands écrans : la colonne de contenu s'élargit pour ne pas paraître perdue. */
+@media (min-width: 1440px) {
+  :root {
+    --wrap-width: 1140px;
+  }
+
+  body {
+    font-size: 18px;
+  }
+
+  .tags {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+}
+
+@media (min-width: 2200px) {
+  :root {
+    --wrap-width: 1360px;
+  }
+}
+
+/* Écrans peu hauts (téléphone à l'horizontale) : carte de révélation plus compacte. */
+@media (max-height: 520px) {
+  .card {
+    padding: 20px 22px;
+  }
+
+  .card__gift {
+    width: 72px;
+    height: 72px;
+    margin: 6px auto 0;
+  }
+
+  .card__target {
+    margin-bottom: 12px;
+    font-size: 44px;
+  }
+}
+
 @media (max-width: 600px) {
+  /* Boutons des formulaires : pleine largeur, plus faciles à toucher. */
+  #add-form .btn-red,
+  #add-form .confirm,
+  #exclusion-form button {
+    flex: 1 1 auto;
+  }
+
+  #add-form .confirm > button {
+    width: 100%;
+  }
+
+  #exclusion-form select {
+    flex-basis: 100%;
+  }
+
+  .drop {
+    padding: 16px 12px;
+  }
+
+  .import-panel {
+    padding: 14px;
+  }
+
+  .tags {
+    gap: 30px 12px;
+  }
+
+  .tag {
+    min-height: 120px;
+    padding: 32px 8px 14px;
+  }
+
+  .tag__status {
+    letter-spacing: 0.05em;
+  }
+
+  td,
+  th {
+    padding: 8px 10px;
+  }
+
   /* Sur téléphone, le bouton « Tout effacer » passe à gauche : l'info-bulle s'aligne sur lui. */
   .confirm__bubble {
     left: 0;
@@ -757,7 +847,8 @@ main .band:first-child {
     transition: none;
   }
 
-  .tag:hover {
+  .tag:hover,
+  .tag:active:not(:disabled) {
     transform: rotate(var(--tilt));
   }
 }

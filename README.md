@@ -26,6 +26,7 @@ npm test
 ```
 index.html              Structure de la page (HTML uniquement)
 css/style.css           Tous les styles
+img/                    Icônes du site (onglet du navigateur, écran d'accueil)
 js/
   main.js               Point d'entrée : branche chaque section
   state.js              Données (participants, exclusions, résultats) + sauvegarde

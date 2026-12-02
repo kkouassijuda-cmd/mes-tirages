@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Roue de la fortune (dessin original) -->
+  <!-- Jante bleue -->
+  <circle cx="32" cy="34" r="28" fill="#3f47b5"/>
+  <!-- Parts rouges et crème -->
+  <path d="M32 34L26.18 12.27A22.5 22.5 0 0 1 37.82 12.27Z" fill="#f8ecd9"/><path d="M32 34L37.82 12.27A22.5 22.5 0 0 1 47.91 18.09Z" fill="#e8361f"/><path d="M32 34L47.91 18.09A22.5 22.5 0 0 1 53.73 28.18Z" fill="#f8ecd9"/><path d="M32 34L53.73 28.18A22.5 22.5 0 0 1 53.73 39.82Z" fill="#e8361f"/><path d="M32 34L53.73 39.82A22.5 22.5 0 0 1 47.91 49.91Z" fill="#f8ecd9"/><path d="M32 34L47.91 49.91A22.5 22.5 0 0 1 37.82 55.73Z" fill="#e8361f"/><path d="M32 34L37.82 55.73A22.5 22.5 0 0 1 26.18 55.73Z" fill="#f8ecd9"/><path d="M32 34L26.18 55.73A22.5 22.5 0 0 1 16.09 49.91Z" fill="#e8361f"/><path d="M32 34L16.09 49.91A22.5 22.5 0 0 1 10.27 39.82Z" fill="#f8ecd9"/><path d="M32 34L10.27 39.82A22.5 22.5 0 0 1 10.27 28.18Z" fill="#e8361f"/><path d="M32 34L10.27 28.18A22.5 22.5 0 0 1 16.09 18.09Z" fill="#f8ecd9"/><path d="M32 34L16.09 18.09A22.5 22.5 0 0 1 26.18 12.27Z" fill="#e8361f"/>
+  <!-- Ampoules de la jante -->
+  <circle cx="41.66" cy="10.67" r="1.6" fill="#ffe14d"/><circle cx="55.33" cy="24.34" r="1.6" fill="#ffe14d"/><circle cx="55.33" cy="43.66" r="1.6" fill="#ffe14d"/><circle cx="41.66" cy="57.33" r="1.6" fill="#ffe14d"/><circle cx="22.34" cy="57.33" r="1.6" fill="#ffe14d"/><circle cx="8.67" cy="43.66" r="1.6" fill="#ffe14d"/><circle cx="8.67" cy="24.34" r="1.6" fill="#ffe14d"/><circle cx="22.34" cy="10.67" r="1.6" fill="#ffe14d"/>
+  <!-- Moyeu et étoile -->
+  <circle cx="32" cy="34" r="6.5" fill="#f9b800"/>
+  <circle cx="32" cy="34" r="5" fill="#3f47b5"/>
+  <path d="M32.00 30.40 L32.88 32.79 L35.42 32.89 L33.43 34.46 L34.12 36.91 L32.00 35.50 L29.88 36.91 L30.57 34.46 L28.58 32.89 L31.12 32.79Z" fill="#ffd21f"/>
+  <!-- Flèche jaune -->
+  <path d="M24.5 2h15l-7.5 16z" fill="#f9c312" stroke="#d99a00" stroke-width="1.2" stroke-linejoin="round"/>
+</svg>
